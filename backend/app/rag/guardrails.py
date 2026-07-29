@@ -76,3 +76,40 @@ _CITE_RE = re.compile(r"\[Source \d+\]")
 def citation_coverage(answer_text: str) -> int:
     """Number of citation markers present -- used as a cheap output check."""
     return len(_CITE_RE.findall(answer_text))
+
+
+# Numbers, percentages, and money amounts (with optional commas / lakh-crore words).
+_NUM_RE = re.compile(r"\d[\d,]*(?:\.\d+)?\s?(?:%|per cent|percent|lakh|crore)?", re.I)
+
+
+def _norm_numbers(text: str) -> set[str]:
+    out: set[str] = set()
+    for m in _NUM_RE.finditer(text.lower()):
+        tok = m.group(0).replace(",", "").replace(" ", "")
+        # keep only tokens that actually contain a digit
+        if any(ch.isdigit() for ch in tok):
+            out.add(tok)
+    return out
+
+
+def verify_numbers(answer_text: str, context_text: str) -> tuple[bool, list[str]]:
+    """Every number/rate/amount stated in the answer must appear in the context.
+
+    This is the highest-value output check: hallucinated rates, thresholds and
+    deadlines are the errors that actually cost a taxpayer money. Deterministic and
+    offline. Returns (ok, unsupported_numbers).
+    """
+    ctx = _norm_numbers(context_text)
+    ans = _norm_numbers(answer_text)
+    # Ignore the citation indices like "1" from "[Source 1]".
+    citation_ids = {m.group(0).split()[-1].rstrip("]") for m in _CITE_RE.finditer(answer_text)}
+    unsupported = [n for n in ans if n not in ctx and n not in citation_ids]
+    return (len(unsupported) == 0), unsupported
+
+
+def output_warning(lang: str) -> str:
+    msgs = {
+        "en": ("[Please double-check the figures above against the cited sources.]"),
+        "hi": ("[कृपया ऊपर दिए गए आँकड़ों को उद्धृत स्रोतों से मिलाकर जाँच लें।]"),
+    }
+    return msgs.get(lang, msgs["en"])

@@ -18,7 +18,7 @@ from typing import Iterator
 from .config import Settings
 from .lang import resolve_language
 from .models import Source
-from .rag import guardrails, prompts
+from .rag import generate, guardrails, prompts
 from .rag.embeddings import get_embedder
 from .rag.generate import get_generator
 from .rag.rerank import get_reranker
@@ -35,14 +35,20 @@ class Event:
 class Pipeline:
     def __init__(self, settings: Settings):
         self.settings = settings
-        self.store = load_store(settings.corpus_path, settings.vector_backend)
+        self.store = load_store(settings.corpus_path, settings.vector_backend, settings)
         self.embedder = get_embedder(
             settings.embedding_provider, settings.embedding_model, settings.llm_api_key
         )
+        # If the store already holds dense vectors (Qdrant/pgvector), reuse them so
+        # we don't re-embed the whole corpus on boot.
+        doc_vectors = self.store.doc_vectors() if hasattr(self.store, "doc_vectors") else None
         self.retriever = HybridRetriever(
-            self.store.all_chunks(), self.embedder, fusion=settings.fusion
+            self.store.all_chunks(), self.embedder, fusion=settings.fusion,
+            doc_vectors=doc_vectors,
         )
-        self.reranker = get_reranker(settings.reranker_provider, settings.reranker_model)
+        self.reranker = get_reranker(
+            settings.reranker_provider, settings.reranker_model, settings.cohere_api_key
+        )
         self.generator = get_generator(
             settings.llm_provider, settings.llm_model,
             settings.llm_api_key, settings.llm_temperature,
@@ -93,16 +99,32 @@ class Pipeline:
             produced += tok
             yield Event("token", {"text": tok})
 
-        # 6b. append disclaimer
-        disc = "\n\n" + prompts.disclaimer(lang)
-        yield Event("token", {"text": disc})
+        # 6b. output guardrails ---------------------------------------------------
+        # (i) deterministic numeric guard: every rate/amount/date in the answer must
+        #     appear in the retrieved context. Catches hallucinated figures.
+        numbers_ok, unsupported = guardrails.verify_numbers(produced, context)
+        # (ii) optional LLM self-check (prod): is every claim supported by context?
+        claims_ok = True
+        if self.settings.self_check:
+            claims_ok = generate.llm_self_check(
+                self.settings.llm_provider, self.settings.llm_model,
+                self.settings.llm_api_key, produced, context,
+            )
+        verified = numbers_ok and claims_ok
+        if not verified:
+            confidence = "low"
+            yield Event("token", {"text": "\n\n" + guardrails.output_warning(lang)})
+
+        # 6c. append disclaimer
+        yield Event("token", {"text": "\n\n" + prompts.disclaimer(lang)})
 
         # emit sources (only those actually cited, if any citations exist)
         cited = guardrails.citation_coverage(produced)
         sources = self._build_sources(reranked, only_cited=cited > 0, produced=produced)
         yield Event("sources", {"sources": [s.to_dict() for s in sources]})
         yield Event("meta", {"grounded": True, "confidence": confidence,
-                             "refused": False, "language": lang})
+                             "refused": False, "verified": verified,
+                             "unsupported_numbers": unsupported, "language": lang})
         yield Event("done", {})
 
     @staticmethod

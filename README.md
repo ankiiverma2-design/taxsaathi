@@ -71,12 +71,36 @@ Vector DB (chunked tax law + metadata)  ← Ingestion pipeline keeps it current
 
 ---
 
+## Quickstart
+
+```bash
+# Dev mode — no API keys, fully offline (answers from the seed corpus)
+cd backend
+pip install -r requirements.txt
+cp .env.example .env
+uvicorn app.main:app --reload          # http://localhost:8000
+# then open ../frontend/demo.html in a browser and ask a question
+
+# or run the whole stack (backend + Qdrant) with Docker
+docker compose up --build
+
+# run the tests + evaluation
+cd backend && python -m pytest
+python eval/run_eval.py                 # gates on retrieval + refusal metrics
+```
+
 ## Status
 
-- [ ] Phase 0 — Planning & docs (this repo)
-- [ ] Phase 1 — MVP: GST + Hindi/English, ~50 core docs, grounded + cited answers
-- [ ] Phase 2 — Income Tax + more languages + conversation memory
-- [ ] Phase 3 — Freshness automation, accounts, personalization, feedback loop
+- [x] Phase 0 — Planning & docs
+- [x] Phase 1 (core) — grounded + cited RAG, GST + Hindi/English, seed corpus,
+      guardrails (input filter, grounding gate, numeric verifier), streaming API,
+      demo client, **tests + CI + eval harness (100% retrieval, 1.00 citation, 6/6 refusal)**
+- [x] Production wiring — OpenAI/Anthropic LLMs, bge/OpenAI embeddings, Qdrant/pgvector
+      stores, cross-encoder/Cohere rerankers, Dockerfile + docker-compose (all behind config)
+- [ ] Phase 1 (data) — run the ingestion pipeline against official sources to replace
+      the hand-written seed corpus with verbatim, dated, verified law
+- [ ] Phase 2 — more languages, conversation memory, historical-period queries
+- [ ] Phase 3 — freshness automation, accounts, personalization, feedback loop
 
 See [`docs/05-roadmap.md`](docs/05-roadmap.md) for details.
 

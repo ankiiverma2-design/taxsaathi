@@ -48,8 +48,31 @@ class CrossEncoderReranker:  # pragma: no cover - requires sentence-transformers
                        sparse_rank=c.sparse_rank) for sc, c in ranked[:top_k]]
 
 
-def get_reranker(provider: str, model: str):
+class CohereReranker:  # pragma: no cover - requires cohere SDK + network
+    def __init__(self, model: str, api_key: str):
+        import cohere
+
+        self.client = cohere.Client(api_key)
+        self.model = model or "rerank-multilingual-v3.0"
+
+    def rerank(self, query: str, candidates: list[Scored], top_k: int) -> list[Scored]:
+        if not candidates:
+            return []
+        docs = [c.chunk.text for c in candidates]
+        resp = self.client.rerank(
+            model=self.model, query=query, documents=docs, top_n=min(top_k, len(docs))
+        )
+        out: list[Scored] = []
+        for r in resp.results:
+            c = candidates[r.index]
+            out.append(Scored(chunk=c.chunk, score=float(r.relevance_score),
+                              dense_rank=c.dense_rank, sparse_rank=c.sparse_rank))
+        return out
+
+
+def get_reranker(provider: str, model: str, api_key: str = ""):
     if provider == "local":
         return CrossEncoderReranker(model)
-    # 'cohere' would go here in production.
+    if provider == "cohere":
+        return CohereReranker(model, api_key)
     return DevReranker()

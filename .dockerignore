@@ -1,0 +1,13 @@
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+.git/
+.github/
+docs/
+frontend/
+ingestion/raw/
+ingestion/processed/
+backend/logs/
+backend/.venv/
+*.env
+!backend/.env.example

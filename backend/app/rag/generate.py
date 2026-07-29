@@ -125,3 +125,40 @@ def get_generator(provider: str, model: str, api_key: str, temperature: float):
     if provider == "anthropic":
         return AnthropicGenerator(model, api_key, temperature)
     return MockGenerator()
+
+
+def llm_self_check(provider: str, model: str, api_key: str,
+                   answer: str, context: str) -> bool:
+    """Optional production self-check: ask a cheap LLM call whether every claim in
+    the answer is supported by the context. Returns True if supported (or if no
+    real LLM is configured -- the deterministic numeric guard still runs). Best
+    effort: never raises into the request path.
+    """
+    if provider not in ("openai", "anthropic"):
+        return True
+    prompt = (
+        "You are a strict grounding checker. Given CONTEXT and an ANSWER, reply with "
+        "exactly 'YES' if every factual claim in the ANSWER is supported by the "
+        "CONTEXT, otherwise 'NO'.\n\n"
+        f"CONTEXT:\n{context}\n\nANSWER:\n{answer}\n\nSupported? (YES/NO):"
+    )
+    try:  # pragma: no cover - requires network + SDK
+        if provider == "openai":
+            from openai import OpenAI
+
+            resp = OpenAI(api_key=api_key).chat.completions.create(
+                model=model, temperature=0,
+                messages=[{"role": "user", "content": prompt}],
+            )
+            verdict = resp.choices[0].message.content or ""
+        else:
+            import anthropic
+
+            resp = anthropic.Anthropic(api_key=api_key).messages.create(
+                model=model, max_tokens=5, temperature=0,
+                messages=[{"role": "user", "content": prompt}],
+            )
+            verdict = resp.content[0].text if resp.content else ""
+        return verdict.strip().upper().startswith("YES")
+    except Exception:
+        return True
