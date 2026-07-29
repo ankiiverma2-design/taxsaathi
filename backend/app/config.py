@@ -80,6 +80,8 @@ class Settings:
         self.cohere_api_key: str = _get("COHERE_API_KEY")
 
         self.min_grounding_score: float = _get_float("MIN_GROUNDING_SCORE", 0.30)
+        # Optional extra LLM call to verify claims are supported (prod, adds latency).
+        self.self_check: bool = _get("SELF_CHECK", "false").lower() in ("1", "true", "yes")
 
     @property
     def is_dev(self) -> bool:

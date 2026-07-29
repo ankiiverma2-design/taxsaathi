@@ -63,7 +63,13 @@ class BM25:
 
 
 class HybridRetriever:
-    def __init__(self, chunks: list[Chunk], embedder, fusion: str = "rrf"):
+    def __init__(
+        self,
+        chunks: list[Chunk],
+        embedder,
+        fusion: str = "rrf",
+        doc_vectors: list[list[float]] | None = None,
+    ):
         self.chunks = chunks
         self.embedder = embedder
         self.fusion = fusion
@@ -73,7 +79,12 @@ class HybridRetriever:
         ]
         self._doc_tokens = [tokenize(t) for t in self._index_texts]
         self.bm25 = BM25(self._doc_tokens)
-        self._doc_vectors = embedder.embed(self._index_texts)
+        # Reuse vectors already stored in the vector DB when provided, so we don't
+        # re-embed the whole corpus (and pay for it) on every process start.
+        if doc_vectors is not None and len(doc_vectors) == len(chunks):
+            self._doc_vectors = doc_vectors
+        else:
+            self._doc_vectors = embedder.embed(self._index_texts)
 
     @staticmethod
     def _rank_map(scores: list[float]) -> dict[int, int]:
