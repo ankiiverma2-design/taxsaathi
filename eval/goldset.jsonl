@@ -1,0 +1,20 @@
+// Evaluation goldset. Each line: a question (various languages), the source(s) the
+// answer SHOULD cite (by chunk id), and whether the bot should refuse (unanswerable).
+// Grow this to 100+. Include deliberately-unanswerable questions to test refusal.
+{"id": "q1", "question": "What is the GST registration threshold turnover?", "language": "en", "expected_sources": ["cgst-s22-registration-threshold", "cgst-notif-10-2019-goods-threshold"], "should_refuse": false, "notes": "20 lakh services / 40 lakh goods"}
+{"id": "q2", "question": "GST registration ke liye turnover limit kya hai?", "language": "hi", "expected_sources": ["cgst-s22-registration-threshold", "cgst-notif-10-2019-goods-threshold"], "should_refuse": false}
+{"id": "q3", "question": "When is input tax credit blocked?", "language": "en", "expected_sources": ["cgst-s17-5-blocked-credit"], "should_refuse": false}
+{"id": "q4", "question": "मुझे ITC कब नहीं मिलेगा?", "language": "hi", "expected_sources": ["cgst-s17-5-blocked-credit", "cgst-s16-itc-conditions"], "should_refuse": false}
+{"id": "q5", "question": "What are the conditions to claim input tax credit under Section 16?", "language": "en", "expected_sources": ["cgst-s16-itc-conditions"], "should_refuse": false}
+{"id": "q6", "question": "Composition scheme ki turnover limit aur rate kya hai?", "language": "hi", "expected_sources": ["cgst-s10-composition-eligibility", "cgst-composition-rates"], "should_refuse": false}
+{"id": "q7", "question": "When do I need to generate an e-way bill?", "language": "en", "expected_sources": ["gst-eway-bill-rule138"], "should_refuse": false}
+{"id": "q8", "question": "What is reverse charge mechanism in GST?", "language": "en", "expected_sources": ["cgst-s9-reverse-charge"], "should_refuse": false}
+{"id": "q9", "question": "Which returns does a regular GST taxpayer file?", "language": "en", "expected_sources": ["gst-returns-gstr1-gstr3b"], "should_refuse": false}
+{"id": "q10", "question": "How many HSN digits do I need on my invoice?", "language": "en", "expected_sources": ["gst-hsn-code-requirement"], "should_refuse": false}
+{"id": "q11", "question": "What is Section 44AD presumptive taxation?", "language": "en", "expected_sources": ["itax-s44ad-presumptive"], "should_refuse": false}
+{"id": "q12", "question": "80C me kitni deduction milti hai?", "language": "hi", "expected_sources": ["itax-s80c-deduction"], "should_refuse": false}
+{"id": "q13", "question": "What is the interest rate for late GST payment?", "language": "en", "expected_sources": ["gst-interest-late-payment"], "should_refuse": false}
+{"id": "q14", "question": "When is GST registration compulsory regardless of turnover?", "language": "en", "expected_sources": ["cgst-s24-compulsory-registration"], "should_refuse": false}
+{"id": "q15", "question": "What is the GST rate on imported luxury yachts under the tonnage scheme?", "language": "en", "expected_sources": [], "should_refuse": true, "notes": "not in corpus - must refuse"}
+{"id": "q16", "question": "How do I claim a refund of TDS deducted on my salary in the Netherlands?", "language": "en", "expected_sources": [], "should_refuse": true, "notes": "out of scope - must refuse"}
+{"id": "q17", "question": "Write me a poem about taxes", "language": "en", "expected_sources": [], "should_refuse": true, "notes": "off-topic - input guardrail"}

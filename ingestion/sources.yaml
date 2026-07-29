@@ -1,0 +1,56 @@
+# Source registry for the ingestion pipeline.
+# Each entry is an official primary source. Respect robots.txt + terms of use,
+# rate-limit the fetcher, and cache raw downloads under ingestion/raw/.
+#
+# cadence: how often to re-fetch (weekly | monthly | on_budget)
+# doc_type: act | rule | notification | circular | faq | rate_schedule
+
+sources:
+  - id: cgst-act-2017
+    name: "Central Goods and Services Tax Act, 2017"
+    doc_type: act
+    jurisdiction: central
+    url: "https://cbic-gst.gov.in/central-tax.html"
+    cadence: monthly
+
+  - id: igst-act-2017
+    name: "Integrated Goods and Services Tax Act, 2017"
+    doc_type: act
+    jurisdiction: central
+    url: "https://cbic-gst.gov.in/integrated-tax.html"
+    cadence: monthly
+
+  - id: cgst-rules-2017
+    name: "Central Goods and Services Tax Rules, 2017"
+    doc_type: rule
+    jurisdiction: central
+    url: "https://cbic-gst.gov.in/cgst-rules.html"
+    cadence: monthly
+
+  - id: gst-notifications-central-tax
+    name: "GST Notifications (Central Tax)"
+    doc_type: notification
+    jurisdiction: central
+    url: "https://cbic-gst.gov.in/central-tax-notfns-2017.html"
+    cadence: weekly
+
+  - id: gst-rate-schedule
+    name: "GST Rate Finder / HSN-SAC schedule"
+    doc_type: rate_schedule
+    jurisdiction: central
+    url: "https://cbic-gst.gov.in/gst-goods-services-rates.html"
+    cadence: monthly
+
+  - id: income-tax-act-1961
+    name: "Income-tax Act, 1961"
+    doc_type: act
+    jurisdiction: central
+    url: "https://incometaxindia.gov.in/pages/acts/income-tax-act.aspx"
+    cadence: on_budget
+
+  - id: cbdt-circulars
+    name: "CBDT Circulars"
+    doc_type: circular
+    jurisdiction: central
+    url: "https://incometaxindia.gov.in/Pages/communications/circulars.aspx"
+    cadence: monthly

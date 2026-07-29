@@ -1,0 +1,18 @@
+# --- Core API (required to run the server) ---
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+pydantic-settings>=2.2
+python-dotenv>=1.0
+httpx>=0.27
+pyyaml>=6.0
+
+# --- Optional production providers (enable via .env; not needed for dev mode) ---
+# openai>=1.30                 # LLM_PROVIDER=openai
+# anthropic>=0.25              # LLM_PROVIDER=anthropic
+# qdrant-client>=1.9           # VECTOR_BACKEND=qdrant
+# sentence-transformers>=2.7   # local embeddings / reranker (bge-m3, bge-reranker)
+# rank-bm25>=0.2               # faster BM25 (dev mode ships a pure-python fallback)
+
+# --- Dev / test ---
+pytest>=8.0
