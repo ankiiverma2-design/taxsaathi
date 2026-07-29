@@ -1,0 +1,56 @@
+# Render Blueprint for the TaxSaathi backend.
+# Docs: https://render.com/docs/blueprint-spec
+#
+# On first deploy this runs in DEV mode (no API keys) and answers from the seed
+# corpus, so you can verify the live API immediately. To go to production, set
+# APP_MODE=prod and fill in the provider values in the Render dashboard (they are
+# marked sync:false below so they are NOT stored in git).
+
+services:
+  - type: web
+    name: taxsaathi-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+
+      # ---- Mode ----
+      # 'dev' works with no keys (seed corpus + mock LLM). Switch to 'prod' once
+      # the provider values below are set in the dashboard.
+      - key: APP_MODE
+        value: dev
+
+      # ---- CORS ----
+      # Set this to your Lovable app URL, e.g. https://your-app.lovable.app
+      # (comma-separated for multiple origins). "*" allows any origin.
+      - key: ALLOWED_ORIGINS
+        value: "*"
+
+      # ---- Production providers (leave blank until APP_MODE=prod) ----
+      # sync:false => configure the value in the Render dashboard, never in git.
+      - key: LLM_PROVIDER
+        value: mock
+      - key: LLM_MODEL
+        value: gpt-4o
+      - key: LLM_API_KEY
+        sync: false
+      - key: EMBEDDING_PROVIDER
+        value: dev
+      - key: VECTOR_BACKEND
+        value: inmemory
+      - key: QDRANT_URL
+        sync: false
+      - key: QDRANT_API_KEY
+        sync: false
+      - key: RERANKER_PROVIDER
+        value: dev
+      - key: COHERE_API_KEY
+        sync: false
+      - key: SELF_CHECK
+        value: "false"
