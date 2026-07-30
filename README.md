@@ -53,6 +53,7 @@ Small business owners and junior accountants in India face a daily wall of pain:
 | [`docs/API.md`](docs/API.md) | HTTP endpoint reference (`/health`, `/chat` SSE, `/feedback`) |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Dev setup, running tests + eval, conventions |
 | [`DEPLOY.md`](DEPLOY.md) | Step-by-step Render + Lovable deployment walkthrough |
+| [`HANDOFF.md`](HANDOFF.md) | Current status + remaining steps to continue on any platform |
 
 ---
 
