@@ -50,6 +50,10 @@ Small business owners and junior accountants in India face a daily wall of pain:
 | [`docs/03-rag-and-guardrails.md`](docs/03-rag-and-guardrails.md) | Retrieval, reranking, prompts, anti-hallucination, evaluation |
 | [`docs/04-tech-stack-and-frontend.md`](docs/04-tech-stack-and-frontend.md) | Stack choices, costs, and how Lovable connects to the backend |
 | [`docs/05-roadmap.md`](docs/05-roadmap.md) | MVP scope, phased milestones, repo structure, definition of done |
+| [`docs/API.md`](docs/API.md) | HTTP endpoint reference (`/health`, `/chat` SSE, `/feedback`) |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Dev setup, running tests + eval, conventions |
+| [`DEPLOY.md`](DEPLOY.md) | Step-by-step Render + Lovable deployment walkthrough |
+| [`HANDOFF.md`](HANDOFF.md) | Current status + remaining steps to continue on any platform |
 
 ---
 
